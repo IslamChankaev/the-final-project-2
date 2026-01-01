@@ -103,22 +103,17 @@ public class HotelService {
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(() -> new NotFoundException("Hotel not found with id: " + hotelId));
 
-        // Формула обновления рейтинга
         double currentRating = hotel.getRating();
         int ratingCount = hotel.getRatingCount();
 
-        // Для первого рейтинга
         if (ratingCount == 0) {
             hotel.setRating(newMark.doubleValue());
             hotel.setRatingCount(1);
         } else {
-            // totalRating = rating × numberOfRating
             double totalRating = currentRating * ratingCount;
 
-            // totalRating = totalRating – rating + newMark
             totalRating = totalRating - currentRating + newMark;
 
-            // rating = totalRating / numberOfRating (округление до одного знака)
             double newRating = totalRating / ratingCount;
             newRating = BigDecimal.valueOf(newRating)
                     .setScale(1, RoundingMode.HALF_UP)
@@ -196,7 +191,6 @@ public class HotelService {
         filter.setMinRatingCount(minRatingCount);
         filter.setMaxRatingCount(maxRatingCount);
 
-        // Создаем Pageable с сортировкой
         Sort sort = Sort.by(Sort.Direction.fromString(sortDirection), sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
 

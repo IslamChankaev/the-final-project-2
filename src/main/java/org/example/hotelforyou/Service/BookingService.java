@@ -49,7 +49,6 @@ public class BookingService {
     public BookingResponseDTO createBooking(BookingRequestDTO dto) {
         log.info("Creating booking for room ID: {} and user ID: {}", dto.getRoomId(), dto.getUserId());
 
-        // Проверка дат
         if (dto.getCheckInDate().isAfter(dto.getCheckOutDate())) {
             throw new BadRequestException("Check-in date must be before check-out date");
         }
@@ -58,21 +57,17 @@ public class BookingService {
             throw new BadRequestException("Check-in date must be in the future");
         }
 
-        // Проверка, что бронирование не больше 30 дней
         long daysBetween = ChronoUnit.DAYS.between(dto.getCheckInDate(), dto.getCheckOutDate());
         if (daysBetween > 30) {
             throw new BadRequestException("Booking cannot exceed 30 days");
         }
 
-        // Находим комнату
         Room room = roomRepository.findById(dto.getRoomId())
                 .orElseThrow(() -> new RuntimeException("Room not found"));
 
-        // Находим пользователя
         User user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Проверяем доступность комнаты на выбранные даты
         boolean hasConflict = bookingRepository.existsConflictingBooking(
                 dto.getRoomId(), dto.getCheckInDate(), dto.getCheckOutDate());
 
@@ -80,7 +75,6 @@ public class BookingService {
             throw new ConflictException("Room is not available for the selected dates");
         }
 
-        // Проверяем даты недоступности комнаты
         if (room.getUnavailableDates() != null) {
             boolean isUnavailable = room.getUnavailableDates().stream()
                     .anyMatch(unavailableDate ->
@@ -92,20 +86,17 @@ public class BookingService {
             }
         }
 
-        // Создаем бронирование
         Booking booking = bookingMapper.toEntity(dto);
         booking.setRoom(room);
         booking.setUser(user);
 
         booking = bookingRepository.save(booking);
 
-        // Отправляем событие в Kafka
         try {
             kafkaProducerService.sendBookingEvent(user.getId(), booking);
             log.info("Booking event sent to Kafka for booking ID: {}", booking.getId());
         } catch (Exception e) {
             log.error("Failed to send booking event to Kafka: {}", e.getMessage());
-            // Не прерываем выполнение, если Kafka недоступна
         }
 
         Booking savedBooking = bookingRepository.save(booking);
@@ -122,7 +113,6 @@ public class BookingService {
         Booking booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Booking not found with id: " + id));
 
-        // Проверяем, что отмена возможна (не позже чем за 24 часа до заезда)
         if (booking.getCheckInDate().minusDays(1).isBefore(LocalDate.now())) {
             throw new BadRequestException("Booking can only be cancelled at least 24 hours before check-in");
         }

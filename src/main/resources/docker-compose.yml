@@ -27,7 +27,6 @@ services:
     networks:
       - hotel-network
 
-  # MongoDB (остается без изменений)
   mongodb:
     image: mongo:7-jammy
     container_name: hotel-booking-mongodb
@@ -47,7 +46,6 @@ services:
     networks:
       - hotel-network
 
-  # Kafka и Zookeeper (без изменений)
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.0
     container_name: hotel-booking-zookeeper
@@ -74,7 +72,6 @@ services:
     networks:
       - hotel-network
 
-  # Spring Boot Application
   app:
     build: .
     container_name: hotel-booking-app

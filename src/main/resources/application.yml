@@ -25,7 +25,6 @@ data:
     uri: mongodb://admin:admin123@localhost:27017/hotel_stats?authSource=admin
     database: hotel_stats
 
-  # Kafka (остается без изменений)
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -37,12 +36,10 @@ data:
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       auto-offset-reset: earliest
 
-  # Jackson
   jackson:
     date-format: "yyyy-MM-dd HH:mm:ss"
     time-zone: "UTC"
 
-  # Security (для тестов)
   security:
     user:
       name: admin
@@ -52,7 +49,6 @@ data:
 server:
   port: 8080
 
-# Swagger
 springdoc:
   api-docs:
     path: /api-docs
@@ -60,7 +56,6 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
-# Logging
 logging:
   level:
     com.hotel.booking: DEBUG

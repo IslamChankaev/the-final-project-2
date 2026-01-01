@@ -50,7 +50,6 @@ public class UserService {
     public UserResponseDTO createUser(UserRequestDTO dto) {
         log.info("Creating user: {}", dto.getUsername());
 
-        // Проверка уникальности username и email
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new ConflictException("Username already exists: " + dto.getUsername());
         }
@@ -64,13 +63,11 @@ public class UserService {
 
         user = userRepository.save(user);
 
-        // Отправляем событие в Kafka
         try {
             kafkaProducerService.sendUserRegistrationEvent(user);
             log.info("User registration event sent to Kafka for user ID: {}", user.getId());
         } catch (Exception e) {
             log.error("Failed to send user registration event to Kafka: {}", e.getMessage());
-            // Не прерываем выполнение, если Kafka недоступна
         }
 
         log.info("User created with ID: {}", user.getId());
@@ -84,13 +81,11 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User not found with id: " + id));
 
-        // Проверка уникальности username, если изменился
         if (!user.getUsername().equals(dto.getUsername()) &&
                 userRepository.existsByUsername(dto.getUsername())) {
             throw new ConflictException("Username already exists: " + dto.getUsername());
         }
 
-        // Проверка уникальности email, если изменился
         if (!user.getEmail().equals(dto.getEmail()) &&
                 userRepository.existsByEmail(dto.getEmail())) {
             throw new ConflictException("Email already exists: " + dto.getEmail());
@@ -98,7 +93,6 @@ public class UserService {
 
         userMapper.updateEntityFromDTO(dto, user);
 
-        // Шифруем пароль, если он был изменен
         if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
         }

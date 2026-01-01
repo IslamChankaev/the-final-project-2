@@ -26,10 +26,6 @@ public class MongoIndexCreator {
         MongoCollection<Document> collection = mongoTemplate.getCollection("statistic_events");
 
         try {
-            // Удаляем старые индексы если есть (опционально)
-            // collection.dropIndexes();
-
-            // 1. Индекс по типу события
             if (!indexExists(collection, "idx_event_type")) {
                 collection.createIndex(
                         Indexes.ascending("event_type"),
@@ -38,7 +34,6 @@ public class MongoIndexCreator {
                 log.info("Created index: idx_event_type");
             }
 
-            // 2. Индекс по ID пользователя
             if (!indexExists(collection, "idx_user_id")) {
                 collection.createIndex(
                         Indexes.ascending("user_id"),
@@ -47,7 +42,6 @@ public class MongoIndexCreator {
                 log.info("Created index: idx_user_id");
             }
 
-            // 3. TTL индекс для автоматического удаления старых записей (90 дней)
             if (!indexExists(collection, "idx_event_time_ttl")) {
                 collection.createIndex(
                         Indexes.ascending("event_time"),
@@ -58,7 +52,6 @@ public class MongoIndexCreator {
                 log.info("Created TTL index: idx_event_time_ttl (90 days)");
             }
 
-            // 4. Составной индекс для часто используемых запросов
             if (!indexExists(collection, "idx_composite_event_type_time")) {
                 collection.createIndex(
                         Indexes.compoundIndex(
@@ -70,7 +63,6 @@ public class MongoIndexCreator {
                 log.info("Created composite index: idx_composite_event_type_time");
             }
 
-            // 5. Индекс для поиска по данным события (частичный)
             if (!indexExists(collection, "idx_event_data_booking_id")) {
                 collection.createIndex(
                         Indexes.ascending("event_data.booking_id"),
